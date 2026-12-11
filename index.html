@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NodeLink | التحقق وتأمين الحساب</title>
+  <link rel="icon" type="image/png" href="https://file.pag3.pro/f/3beh30h3.png">
+  <!-- خط القاهرة العربي -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- مكتبة مؤثرات الاحتفال (Confetti) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --primary-glow: rgba(59, 130, 246, 0.5);
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg-dark: #090d16;
+      --card-bg: rgba(17, 24, 39, 0.75);
+      --border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* خلفية إضاءة متحركة */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      z-index: 0;
+      animation: float 8s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 300px;
+      height: 300px;
+      background: rgba(59, 130, 246, 0.25);
+      top: 10%;
+      right: 15%;
+    }
+    .orb-2 {
+      width: 250px;
+      height: 250px;
+      background: rgba(139, 92, 246, 0.2);
+      bottom: 10%;
+      left: 15%;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, -30px) scale(1.1); }
+    }
+
+    /* البطاقة الزجاجية الرئيسية */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ضبط اللوجو */
+    .logo-container {
+      width: 85px;
+      height: 85px;
+      margin: 0 auto 20px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: transform 0.3s ease;
+    }
+    .logo-container:hover {
+      transform: scale(1.05);
+    }
+    .logo-container img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.4));
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #ffffff;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #94a3b8;
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    /* أنيميشن التحميل */
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(59, 130, 246, 0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 20px auto;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* أنيميشن علامة الصح (SVG) */
+    .checkmark-wrapper {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 20px;
+    }
+    .checkmark {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: block;
+      stroke-width: 3;
+      stroke: #fff;
+      stroke-miterlimit: 10;
+      box-shadow: inset 0px 0px 0px var(--success);
+      animation: fillSuccess 0.4s ease-in-out 0.4s forwards, scaleIcon 0.3s ease-in-out 0.9s both;
+    }
+    .checkmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke-miterlimit: 10;
+      stroke: var(--success);
+      fill: none;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .checkmark-check {
+      transform-origin: 50% 50%;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+
+    /* أنيميشن علامة الخطأ (SVG) */
+    .crossmark {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      display: block;
+      stroke-width: 3;
+      stroke: #fff;
+      stroke-miterlimit: 10;
+      box-shadow: inset 0px 0px 0px var(--danger);
+      animation: fillError 0.4s ease-in-out 0.4s forwards, shake 0.4s ease-in-out 0.8s;
+    }
+    .crossmark-circle {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      stroke-width: 3;
+      stroke-miterlimit: 10;
+      stroke: var(--danger);
+      fill: none;
+      animation: stroke 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .crossmark-line {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.8s forwards;
+    }
+
+    @keyframes stroke { 100% { stroke-dashoffset: 0; } }
+    @keyframes scaleIcon { 0%, 100% { transform: none; } 50% { transform: scale3d(1.1, 1.1, 1); } }
+    @keyframes fillSuccess { 100% { box-shadow: inset 0px 0px 0px 40px var(--success); } }
+    @keyframes fillError { 100% { box-shadow: inset 0px 0px 0px 40px var(--danger); } }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* حقول الإدخال والأزرار */
+    .input-group {
+      position: relative;
+      margin-bottom: 18px;
+      text-align: right;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px 14px 45px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      transition: all 0.3s ease;
+      direction: ltr;
+      text-align: right;
+    }
+    .input-group input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+    }
+    .toggle-pass {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #94a3b8;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 20px -5px var(--primary-glow);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 25px -5px var(--primary-glow);
+    }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .error-msg {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- خلفيات الإضاءة -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="card">
+    <!-- اللوجو -->
+    <div class="logo-container">
+      <img src="https://file.pag3.pro/f/3beh30h3.png" alt="NodeLink Logo">
+    </div>
+
+    <!-- 1. شاشة التحميل -->
+    <div id="loading-view">
+      <h1>جاري التحقق من الرابط...</h1>
+      <p class="subtitle">يرجى الانتظار لحظات بينما نقوم بتأمين اتصالك</p>
+      <div class="spinner"></div>
+    </div>
+
+    <!-- 2. شاشة إعادة تعيين كلمة المرور -->
+    <div id="reset-view" class="hidden">
+      <h1>تعيين كلمة مرور جديدة</h1>
+      <p class="subtitle" id="reset-email-text">أدخل كلمة المرور الجديدة لحسابك</p>
+      
+      <div id="form-error" class="error-msg"></div>
+
+      <form id="reset-form">
+        <div class="input-group">
+          <input type="password" id="new-password" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" required minlength="6">
+          <button type="button" class="toggle-pass" onclick="togglePassword('new-password', this)">إظهار</button>
+        </div>
+        <div class="input-group">
+          <input type="password" id="confirm-password" placeholder="تأكيد كلمة المرور الجديدة" required minlength="6">
+          <button type="button" class="toggle-pass" onclick="togglePassword('confirm-password', this)">إظهار</button>
+        </div>
+        <button type="submit" class="btn" id="submit-btn">حفظ كلمة المرور</button>
+      </form>
+    </div>
+
+    <!-- 3. شاشة النجاح (مع الأنيميشن) -->
+    <div id="success-view" class="hidden">
+      <div class="checkmark-wrapper">
+        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="checkmark-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark-check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+      </div>
+      <h1 id="success-title">تمت العملية بنجاح!</h1>
+      <p class="subtitle" id="success-desc">تم التحقق من حسابك بنجاح، يمكنك الآن العودة إلى الموقع.</p>
+      <a href="https://pag3.pro" class="btn">الانتقال إلى NodeLink</a>
+    </div>
+
+    <!-- 4. شاشة الخطأ -->
+    <div id="error-view" class="hidden">
+      <div class="checkmark-wrapper">
+        <svg class="crossmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="crossmark-circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="crossmark-line" fill="none" d="M16 16 36 36 M36 16 16 36"/>
+        </svg>
+      </div>
+      <h1>الرابط غير صالح أو منتهي</h1>
+      <p class="subtitle" id="error-desc">عذراً، هذا الرابط انتهت صلاحيته أو تم استخدامه مسبقاً. يرجى طلب رابط جديد.</p>
+      <a href="https://pag3.pro" class="btn">العودة للصفحة الرئيسية</a>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (Compat v10 للسهولة والعمل المباشر) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+  <script>
+    // إعدادات مشروعك
+    const firebaseConfig = {
+      apiKey: "AIzaSyAo_cUgsV0xtC8n5FJGrz1JsU-ExS5IBG0",
+      authDomain: "link-4fc1b.firebaseapp.com",
+      databaseURL: "https://link-4fc1b-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "link-4fc1b",
+      storageBucket: "link-4fc1b.firebasestorage.app",
+      messagingSenderId: "520183704086",
+      appId: "1:520183704086:web:ccbfcf9acded12fb99e337"
+    };
+
+    // تهيئة Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // قراءة المتغيرات من الرابط
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode');
+    const actionCode = urlParams.get('oobCode');
+
+    // عناصر الواجهة
+    const loadingView = document.getElementById('loading-view');
+    const resetView = document.getElementById('reset-view');
+    const successView = document.getElementById('success-view');
+    const errorView = document.getElementById('error-view');
+
+    function showView(view) {
+      [loadingView, resetView, successView, errorView].forEach(v => v.classList.add('hidden'));
+      view.classList.remove('hidden');
+    }
+
+    // تشغيل مؤثر الاحتفال
+    function triggerConfetti() {
+      confetti({
+        particleCount: 80,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#3b82f6', '#10b981', '#8b5cf6', '#ffffff']
+      });
+    }
+
+    // إظهار/إخفاء كلمة المرور
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'إخفاء';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'إظهار';
+      }
+    }
+
+    // تنفيذ العملية حسب نوع الرابط
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!mode || !actionCode) {
+        showView(errorView);
+        return;
+      }
+
+      if (mode === 'verifyEmail') {
+        // 1. حالة تفعيل البريد الإلكتروني
+        auth.applyActionCode(actionCode)
+          .then(() => {
+            document.getElementById('success-title').textContent = 'تم تفعيل بريدك الإلكتروني!';
+            document.getElementById('success-desc').textContent = 'حسابك في NodeLink مفعل وجاهز للاستخدام الآن.';
+            showView(successView);
+            triggerConfetti();
+          })
+          .catch(() => {
+            showView(errorView);
+          });
+
+      } else if (mode === 'resetPassword') {
+        // 2. حالة استعادة كلمة المرور (التحقق أولاً من صحة الكود)
+        auth.verifyPasswordResetCode(actionCode)
+          .then((email) => {
+            document.getElementById('reset-email-text').innerHTML = `تعيين كلمة مرور جديدة للحساب:<br><strong style="color:#3b82f6; direction:ltr; display:inline-block; margin-top:4px;">${email}</strong>`;
+            showView(resetView);
+          })
+          .catch(() => {
+            showView(errorView);
+          });
+
+      } else if (mode === 'recoverEmail') {
+        // 3. حالة استرجاع البريد القديم في حال تغييره
+        auth.applyActionCode(actionCode)
+          .then(() => {
+            document.getElementById('success-title').textContent = 'تم استرجاع بريدك الإلكتروني!';
+            document.getElementById('success-desc').textContent = 'تمت إعادة ربط بريدك الإلكتروني الأصلي بحسابك بنجاح.';
+            showView(successView);
+            triggerConfetti();
+          })
+          .catch(() => {
+            showView(errorView);
+          });
+      } else {
+        showView(errorView);
+      }
+    });
+
+    // معالجة حفظ كلمة المرور الجديدة
+    document.getElementById('reset-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newPass = document.getElementById('new-password').value;
+      const confirmPass = document.getElementById('confirm-password').value;
+      const formError = document.getElementById('form-error');
+      const submitBtn = document.getElementById('submit-btn');
+
+      formError.style.display = 'none';
+
+      if (newPass !== confirmPass) {
+        formError.textContent = 'كلمتا المرور غير متطابقتين!';
+        formError.style.display = 'block';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'جاري الحفظ...';
+
+      auth.confirmPasswordReset(actionCode, newPass)
+        .then(() => {
+          document.getElementById('success-title').textContent = 'تم تغيير كلمة المرور!';
+          document.getElementById('success-desc').textContent = 'تم تحديث كلمة المرور بنجاح، يمكنك الآن تسجيل الدخول بكلمتك الجديدة.';
+          showView(successView);
+          triggerConfetti();
+        })
+        .catch((error) => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'حفظ كلمة المرور';
+          formError.textContent = 'حدث خطأ أو انتهت صلاحية الرابط. يرجى المحاولة مرة أخرى.';
+          formError.style.display = 'block';
+        });
+    });
+  </script>
+</body>
+</html>
