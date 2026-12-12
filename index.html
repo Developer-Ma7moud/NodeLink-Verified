@@ -414,13 +414,17 @@
 
     // تنفيذ العملية حسب نوع الرابط
     window.addEventListener('DOMContentLoaded', () => {
+      // في حال تم التحويل التلقائي من Firebase عبر actionCodeSettings بعد إتمام التفعيل
       if (!mode || !actionCode) {
-        showView(errorView);
+        document.getElementById('success-title').textContent = 'تم تأكيد حسابك بنجاح!';
+        document.getElementById('success-desc').textContent = 'حسابك في NodeLink مفعل وجاهز للاستخدام الآن.';
+        showView(successView);
+        triggerConfetti();
         return;
       }
 
       if (mode === 'verifyEmail') {
-        // 1. حالة تفعيل البريد الإلكتروني
+        // 1. حالة تفعيل البريد الإلكتروني المباشر
         auth.applyActionCode(actionCode)
           .then(() => {
             document.getElementById('success-title').textContent = 'تم تفعيل بريدك الإلكتروني!';
